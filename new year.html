@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chúc Mừng Năm Mới</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: radial-gradient(circle at 50% 100%, #2a0612 0%, #0b0106 60%, #020003 100%);
+      overflow: hidden;
+      height: 100vh;
+      user-select: none;
+      cursor: pointer;
+    }
+    canvas { display: block; }
+  </style>
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    let w = canvas.width = window.innerWidth;
+    let h = canvas.height = window.innerHeight;
+
+    window.addEventListener('resize', () => {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    });
+
+    const wishes = [
+      { top: "CHÚC MỪNG NĂM MỚI", sub: "AN KHANG THỊNH VƯỢNG • VẠN SỰ NHƯ Ý" },
+      { top: "PHÁT TÀI PHÁT LỘC", sub: "PHÚ QUÝ VINH HOA • BÌNH AN HẠNH PHÚC" },
+      { top: "MÃ ĐÁO THÀNH CÔNG", sub: "SỨC KHỎE DỒI DÀO • CÔNG DANH RẠNG RỠ" },
+      { top: "XUÂN SANG PHÚ QUÝ", sub: "TỶ SỰ NHƯ MƠ • TRIỆU ĐIỀU MAY MẮN" },
+      { top: "GIA ĐẠO BÌNH AN", sub: "SUM VẦY HẠNH PHÚC • CÁT TƯỜNG NHƯ Ý" }
+    ];
+    let wishIdx = 0;
+
+    const box = {
+      w: 90,
+      h: 100,
+      get x() { return w / 2 - this.w / 2; },
+      get y() { return h - this.h - 35; },
+      recoil: 0
+    };
+
+    const stars = Array.from({ length: 80 }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h * 0.85,
+      r: Math.random() * 1.5 + 0.3,
+      p: Math.random() * Math.PI * 2
+    }));
+
+    const rockets = [];
+    const particles = [];
+    const activeWishes = [];
+
+    function launch() {
+      box.recoil = 12;
+      for (let i = 0; i < 24; i++) {
+        particles.push({
+          x: w / 2 + (Math.random() - 0.5) * 40,
+          y: box.y,
+          vx: (Math.random() - 0.5) * 6,
+          vy: -Math.random() * 6 - 1.5,
+          alpha: 1,
+          decay: 0.035,
+          color: Math.random() > 0.35 ? '#ffd700' : '#ff2a55',
+          size: Math.random() * 2.5 + 1
+        });
+      }
+      rockets.push({
+        x: w / 2,
+        y: box.y,
+        vx: (Math.random() - 0.5) * 1.2,
+        vy: -(h * 0.016 + 6.5),
+        targetY: h * 0.34,
+        trail: []
+      });
+    }
+
+    function explode(x, y) {
+      const data = wishes[wishIdx];
+      wishIdx = (wishIdx + 1) % wishes.length;
+
+      activeWishes.push({
+        top: data.top,
+        sub: data.sub,
+        x: w / 2,
+        y: y,
+        scale: 0.15,
+        alpha: 0,
+        life: 190,
+        maxLife: 190,
+        shimmer: 0
+      });
+
+      const palettes = [
+        ['#ffd700', '#ffb703', '#fff3b0', '#ff2a55'],
+        ['#ffbe0b', '#fb5607', '#ff006e', '#ffffff'],
+        ['#ffd700', '#00f5d4', '#fee440', '#ff758f']
+      ];
+      const colors = palettes[Math.floor(Math.random() * palettes.length)];
+
+      for (let i = 0; i < 160; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = (Math.random() * 0.85 + 0.15) * (w < 600 ? 6.8 : 10);
+        particles.push({
+          x: x,
+          y: y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          decay: Math.random() * 0.009 + 0.006,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          size: Math.random() * 2.6 + 1.2,
+          twinkle: Math.random() > 0.45
+        });
+      }
+    }
+
+    function drawWishes() {
+      for (let i = activeWishes.length - 1; i >= 0; i--) {
+        const item = activeWishes[i];
+        item.life--;
+        item.shimmer += 0.045;
+
+        if (item.life > item.maxLife - 26) {
+          item.scale += (1 - item.scale) * 0.16;
+          item.alpha = Math.min(1, item.alpha + 0.07);
+        } else if (item.life < 42) {
+          item.alpha -= 0.024;
+          item.y -= 0.25;
+        } else {
+          item.scale = 1 + Math.sin((item.maxLife - item.life) * 0.07) * 0.015;
+        }
+
+        if (item.alpha <= 0) {
+          activeWishes.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.translate(item.x, item.y);
+        ctx.scale(item.scale, item.scale);
+        ctx.globalAlpha = Math.max(0, item.alpha);
+
+        const mainSize = Math.min(Math.floor(w / 13.5), 52);
+        const subSize = Math.min(Math.floor(w / 32), 18);
+
+        ctx.font = `900 ${mainSize}px 'Playfair Display', Georgia, serif`;
+        const textW = ctx.measureText(item.top).width;
+        const frameW = Math.min(w * 0.92, Math.max(textW + 64, 280));
+        const frameH = mainSize + subSize + 54;
+
+        const bgGrad = ctx.createRadialGradient(0, 0, 10, 0, 0, frameW * 0.65);
+        bgGrad.addColorStop(0, 'rgba(130, 8, 32, 0.72)');
+        bgGrad.addColorStop(0.7, 'rgba(65, 4, 18, 0.52)');
+        bgGrad.addColorStop(1, 'rgba(20, 2, 8, 0)');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(-frameW / 2, -frameH / 2, frameW, frameH);
+
+        ctx.strokeStyle = 'rgba(255, 215, 0, 0.85)';
+        ctx.lineWidth = 1.5;
+        ctx.shadowColor = '#ffaa00';
+        ctx.shadowBlur = 12;
+        ctx.strokeRect(-frameW / 2, -frameH / 2, frameW, frameH);
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        const yMain = -12;
+        ctx.font = `900 ${mainSize}px 'Playfair Display', Georgia, serif`;
+        ctx.shadowColor = '#ffaa00';
+        ctx.shadowBlur = 20;
+
+        const shimmerPos = (Math.sin(item.shimmer) + 1) / 2;
+        const goldGrad = ctx.createLinearGradient(-textW / 2, yMain - mainSize / 2, textW / 2, yMain + mainSize / 2);
+        goldGrad.addColorStop(0, '#ffd700');
+        goldGrad.addColorStop(Math.max(0, shimmerPos - 0.15), '#ffaa00');
+        goldGrad.addColorStop(shimmerPos, '#ffffff');
+        goldGrad.addColorStop(Math.min(1, shimmerPos + 0.15), '#ffd700');
+        goldGrad.addColorStop(1, '#ff9e00');
+
+        ctx.fillStyle = goldGrad;
+        ctx.fillText(item.top, 0, yMain);
+
+        ctx.shadowBlur = 0;
+        ctx.lineWidth = 0.8;
+        ctx.strokeStyle = 'rgba(255, 250, 220, 0.65)';
+        ctx.strokeText(item.top, 0, yMain);
+
+        const ySub = frameH / 2 - subSize - 8;
+        ctx.font = `700 ${subSize}px 'Montserrat', Arial, sans-serif`;
+        ctx.shadowColor = '#ff0044';
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = '#fff0f3';
+        ctx.fillText(item.sub, 0, ySub);
+
+        ctx.restore();
+      }
+    }
+
+    function drawBox() {
+      if (box.recoil > 0) box.recoil *= 0.82;
+      const dy = box.y + box.recoil;
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(255, 42, 85, 0.4)';
+      ctx.shadowBlur = 20;
+
+      const grad = ctx.createLinearGradient(box.x, dy, box.x + box.w, dy);
+      grad.addColorStop(0, '#7a0010');
+      grad.addColorStop(0.5, '#d90429');
+      grad.addColorStop(1, '#66000d');
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.roundRect(box.x, dy, box.w, box.h, 10);
+      ctx.fill();
+
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = '#ffd700';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffd700';
+      ctx.fillRect(box.x, dy + 14, box.w, 7);
+      ctx.fillRect(box.x, dy + box.h - 18, box.w, 7);
+
+      ctx.font = '900 20px Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('TẾT', box.x + box.w / 2, dy + box.h / 2 + 2);
+
+      ctx.fillStyle = '#9b0014';
+      ctx.strokeStyle = '#ffd700';
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i < 3; i++) {
+        const tx = box.x + 15 + i * 23;
+        ctx.fillRect(tx, dy - 10, 14, 10);
+        ctx.strokeRect(tx, dy - 10, 14, 10);
+      }
+      ctx.restore();
+    }
+
+    window.addEventListener('pointerdown', launch);
+
+    function animate() {
+      requestAnimationFrame(animate);
+      ctx.fillStyle = 'rgba(5, 1, 8, 0.24)';
+      ctx.fillRect(0, 0, w, h);
+
+      stars.forEach(s => {
+        s.p += 0.03;
+        const alpha = 0.25 + Math.abs(Math.sin(s.p)) * 0.65;
+        ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i];
+        r.trail.push({ x: r.x, y: r.y });
+        if (r.trail.length > 10) r.trail.shift();
+        r.x += r.vx;
+        r.y += r.vy;
+        r.vy *= 0.985;
+
+        ctx.save();
+        ctx.strokeStyle = '#ffd700';
+        ctx.shadowColor = '#ffaa00';
+        ctx.shadowBlur = 12;
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        r.trail.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        if (r.y <= r.targetY || r.vy >= -1.5) {
+          explode(r.x, r.y);
+          rockets.splice(i, 1);
+        }
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.055;
+        p.vx *= 0.96;
+        p.vy *= 0.96;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        const flicker = p.twinkle && Math.random() > 0.7 ? 0.3 : 1;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.alpha * flicker);
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      drawWishes();
+      drawBox();
+    }
+
+    setTimeout(launch, 400);
+    animate();
+  </script>
+</body>
+</html>
