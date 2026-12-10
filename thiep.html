@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kỷ Niệm</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #2b0f21 0%, #0d040a 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      user-select: none;
+    }
+
+    .bg-particles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .heart-particle {
+      position: absolute;
+      color: rgba(255, 105, 180, 0.4);
+      animation: floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(105vh) scale(0.5); opacity: 0; }
+      20% { opacity: 0.8; }
+      100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+    }
+
+    .stage {
+      position: relative;
+      width: 320px;
+      height: 220px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      perspective: 1200px;
+    }
+
+    .envelope {
+      position: relative;
+      width: 300px;
+      height: 195px;
+      background: #ff4d88;
+      border-radius: 0 0 14px 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 30px rgba(255, 77, 136, 0.4);
+      cursor: pointer;
+      transition: transform 0.6s ease;
+      z-index: 20;
+    }
+    .envelope:hover {
+      transform: scale(1.04);
+    }
+
+    .flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 150px solid transparent;
+      border-right: 150px solid transparent;
+      border-top: 110px solid #ff2a70;
+      transform-origin: top;
+      transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.3s;
+      z-index: 25;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2));
+    }
+
+    .pocket {
+      position: absolute;
+      inset: 0;
+      width: 0;
+      height: 0;
+      border-left: 150px solid #ff6699;
+      border-right: 150px solid #ff6699;
+      border-bottom: 105px solid #ff3b7f;
+      border-top: 90px solid transparent;
+      border-radius: 0 0 14px 14px;
+      z-index: 23;
+      pointer-events: none;
+    }
+
+    .seal {
+      position: absolute;
+      top: 82px;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 48px;
+      height: 48px;
+      background: #ffd700;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 22px;
+      color: #d90429;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.35);
+      z-index: 26;
+      transition: all 0.5s ease;
+      animation: pulseSeal 1.5s infinite;
+    }
+    @keyframes pulseSeal {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -50%) scale(1.12); }
+    }
+
+    .letter {
+      position: absolute;
+      bottom: 12px;
+      left: 15px;
+      width: 270px;
+      height: 170px;
+      background: #fff9fb;
+      border-radius: 10px;
+      padding: 18px;
+      text-align: center;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+      z-index: 21;
+      transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.3s;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    .letter h2 {
+      color: #d90429;
+      font-size: 20px;
+      margin-bottom: 8px;
+    }
+    .letter p {
+      color: #590d22;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .envelope.open {
+      transform: translateY(85px);
+    }
+    .envelope.open .flap {
+      transform: rotateX(180deg);
+      z-index: 19;
+    }
+    .envelope.open .seal {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0);
+    }
+    .envelope.open .letter {
+      transform: translateY(-105px);
+      z-index: 24;
+    }
+
+    .photo-card {
+      position: absolute;
+      width: 135px;
+      background: #ffffff;
+      padding: 8px 8px 24px 8px;
+      border-radius: 6px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+      opacity: 0;
+      transform: translate(0, 0) scale(0.1) rotate(0deg);
+      transition: all 0.9s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 30;
+      cursor: pointer;
+    }
+    .photo-card img {
+      width: 100%;
+      height: 115px;
+      object-fit: cover;
+      border-radius: 3px;
+      display: block;
+    }
+    .photo-card span {
+      display: block;
+      text-align: center;
+      font-size: 11px;
+      color: #444;
+      margin-top: 6px;
+      font-weight: 600;
+    }
+
+    .photo-card.active-zoom {
+      transform: translate(0, -30px) scale(1.9) rotate(0deg) !important;
+      z-index: 100 !important;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9);
+    }
+
+    .stage.opened .p1 { opacity: 1; transform: translate(-245px, -165px) scale(1) rotate(-14deg); transition-delay: 0.35s; }
+    .stage.opened .p2 { opacity: 1; transform: translate(0px, -225px) scale(1) rotate(3deg); transition-delay: 0.45s; }
+    .stage.opened .p3 { opacity: 1; transform: translate(245px, -165px) scale(1) rotate(14deg); transition-delay: 0.55s; }
+    .stage.opened .p4 { opacity: 1; transform: translate(-265px, 45px) scale(1) rotate(-8deg); transition-delay: 0.65s; }
+    .stage.opened .p5 { opacity: 1; transform: translate(265px, 45px) scale(1) rotate(9deg); transition-delay: 0.75s; }
+    .stage.opened .p6 { opacity: 1; transform: translate(0px, 235px) scale(1) rotate(-4deg); transition-delay: 0.85s; }
+
+    @media (max-width: 650px) {
+      .photo-card { width: 105px; padding: 6px 6px 18px 6px; }
+      .photo-card img { height: 85px; }
+      .stage.opened .p1 { transform: translate(-120px, -195px) scale(0.95) rotate(-12deg); }
+      .stage.opened .p2 { transform: translate(0px, -235px) scale(0.95) rotate(2deg); }
+      .stage.opened .p3 { transform: translate(120px, -195px) scale(0.95) rotate(12deg); }
+      .stage.opened .p4 { transform: translate(-125px, 165px) scale(0.95) rotate(-8deg); }
+      .stage.opened .p5 { transform: translate(125px, 165px) scale(0.95) rotate(8deg); }
+      .stage.opened .p6 { transform: translate(0px, 215px) scale(0.95) rotate(-3deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-particles" id="particles"></div>
+
+  <div class="stage" id="stage">
+    <div class="photo-card p1">
+      <img src="anh1" alt="">
+      <span>Khoảnh khắc 1 ❤️</span>
+    </div>
+    <div class="photo-card p2">
+      <img src="anh2" alt="">
+      <span>Ngày chung đôi ✨</span>
+    </div>
+    <div class="photo-card p3">
+      <img src="anh3" alt="">
+      <span>Nụ cười ấy 🌸</span>
+    </div>
+    <div class="photo-card p4">
+      <img src="anh4" alt="">
+      <span>Bên nhau mãi 💕</span>
+    </div>
+    <div class="photo-card p5">
+      <img src="anh5" alt="">
+      <span>Hạnh phúc 🥰</span>
+    </div>
+    <div class="photo-card p6">
+      <img src="anh6" alt="">
+      <span>Yêu thương 💖</span>
+    </div>
+
+    <div class="envelope" id="envelope">
+      <div class="flap"></div>
+      <div class="pocket"></div>
+      <div class="seal">❤️</div>
+      <div class="letter">
+        <h2>Gửi Người Thương ❤️</h2>
+        <p>Cảm ơn vì đã luôn ở bên cạnh và tạo nên những kỷ niệm tuyệt vời nhất cùng nhau!</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const envelope = document.getElementById('envelope');
+    const stage = document.getElementById('stage');
+    const photos = document.querySelectorAll('.photo-card');
+    let isOpened = false;
+
+    envelope.addEventListener('click', () => {
+      isOpened = !isOpened;
+      if (isOpened) {
+        envelope.classList.add('open');
+        stage.classList.add('opened');
+      } else {
+        photos.forEach(p => p.classList.remove('active-zoom'));
+        stage.classList.remove('opened');
+        setTimeout(() => envelope.classList.remove('open'), 250);
+      }
+    });
+
+    photos.forEach(photo => {
+      photo.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isZoomed = photo.classList.contains('active-zoom');
+        photos.forEach(p => p.classList.remove('active-zoom'));
+        if (!isZoomed) {
+          photo.classList.add('active-zoom');
+        }
+      });
+    });
+
+    const particleContainer = document.getElementById('particles');
+    setInterval(() => {
+      const heart = document.createElement('div');
+      heart.className = 'heart-particle';
+      heart.innerText = '❤';
+      heart.style.left = Math.random() * 100 + 'vw';
+      heart.style.fontSize = (Math.random() * 16 + 10) + 'px';
+      heart.style.animationDuration = (Math.random() * 4 + 4) + 's';
+      particleContainer.appendChild(heart);
+      setTimeout(() => heart.remove(), 8000);
+    }, 350);
+  </script>
+</body>
+</html>
