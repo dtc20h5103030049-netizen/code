@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gieo Quẻ Đầu Xuân - Nhận Lời Chúc Tết</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #c62828, #6a0000);
+      color: #fff8e1;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .petal {
+      position: fixed;
+      top: -20px;
+      font-size: 18px;
+      user-select: none;
+      pointer-events: none;
+      z-index: 1;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(110vh) rotate(360deg); opacity: 0.3; }
+    }
+
+    .container {
+      background: rgba(110, 0, 0, 0.9);
+      border: 3px solid #ffd54f;
+      border-radius: 20px;
+      padding: 30px 25px;
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.65);
+      position: relative;
+      z-index: 2;
+    }
+
+    .tet-badge {
+      display: inline-block;
+      background: #ffd54f;
+      color: #8e0000;
+      font-weight: bold;
+      font-size: 12px;
+      padding: 4px 14px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    h1 {
+      color: #ffd54f;
+      font-size: 26px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.4);
+    }
+
+    p.subtitle {
+      font-size: 14px;
+      color: #ffe082;
+      margin-bottom: 25px;
+    }
+
+    .shaker-box {
+      position: relative;
+      width: 140px;
+      height: 180px;
+      margin: 0 auto 25px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+    }
+
+    .tube {
+      width: 100px;
+      height: 130px;
+      background: linear-gradient(90deg, #b71c1c, #e53935, #8e0000);
+      border: 3px solid #ffd54f;
+      border-radius: 10px 10px 20px 20px;
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 8px 15px rgba(0, 0, 0, 0.5);
+    }
+
+    .tube::after {
+      content: "TẾT";
+      background: #ffd54f;
+      color: #b71c1c;
+      font-weight: bold;
+      font-size: 20px;
+      padding: 8px 12px;
+      border: 2px solid #8e0000;
+      transform: rotate(45deg);
+    }
+
+    .sticks {
+      position: absolute;
+      top: 15px;
+      display: flex;
+      gap: 6px;
+      z-index: 1;
+    }
+
+    .stick {
+      width: 10px;
+      height: 80px;
+      background: #ffe082;
+      border: 1px solid #d84315;
+      border-radius: 4px;
+    }
+
+    .stick:nth-child(1) { transform: rotate(-15deg); }
+    .stick:nth-child(2) { transform: rotate(-5deg) translateY(-5px); }
+    .stick:nth-child(3) { transform: rotate(5deg) translateY(-8px); }
+    .stick:nth-child(4) { transform: rotate(15deg); }
+
+    @keyframes shake {
+      0%, 100% { transform: rotate(0deg); }
+      20% { transform: rotate(-16deg); }
+      40% { transform: rotate(16deg); }
+      60% { transform: rotate(-12deg); }
+      80% { transform: rotate(12deg); }
+    }
+
+    .shaking {
+      animation: shake 0.35s ease-in-out infinite;
+    }
+
+    button {
+      background: linear-gradient(180deg, #ffca28, #ff8f00);
+      color: #4e0000;
+      border: none;
+      padding: 14px 34px;
+      font-size: 18px;
+      font-weight: bold;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 5px 15px rgba(255, 160, 0, 0.45);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(255, 160, 0, 0.65);
+    }
+
+    button:disabled {
+      background: #9e9e9e;
+      color: #424242;
+      box-shadow: none;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .result-card {
+      margin-top: 25px;
+      background: #fff8e1;
+      color: #4e0000;
+      border: 3px double #b71c1c;
+      border-radius: 14px;
+      padding: 20px;
+      display: none;
+      animation: fadeIn 0.5s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .que-number {
+      font-size: 13px;
+      font-weight: bold;
+      color: #d84315;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+
+    .que-title {
+      font-size: 22px;
+      font-weight: bold;
+      color: #b71c1c;
+      margin-bottom: 10px;
+    }
+
+    .que-poem {
+      font-style: italic;
+      font-weight: 600;
+      color: #8e0000;
+      background: #ffecb3;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    .que-wish {
+      font-size: 15px;
+      line-height: 1.5;
+      color: #3e2723;
+    }
+
+    .note {
+      margin-top: 12px;
+      font-size: 12px;
+      font-style: italic;
+      color: #795548;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="tet-badge">Chúc Mừng Năm Mới</div>
+    <h1>Gieo Quẻ Đầu Xuân</h1>
+    <p class="subtitle">Thành tâm lắc ống quẻ — Mỗi người chỉ nhận lộc 1 lần</p>
+
+    <div class="shaker-box" id="shaker">
+      <div class="sticks">
+        <div class="stick"></div>
+        <div class="stick"></div>
+        <div class="stick"></div>
+        <div class="stick"></div>
+      </div>
+      <div class="tube"></div>
+    </div>
+
+    <button id="drawBtn" onclick="gieoQue()">Gieo Quẻ Đầu Năm</button>
+
+    <div class="result-card" id="resultCard">
+      <div class="que-number" id="queNumber"></div>
+      <div class="que-title" id="queTitle"></div>
+      <div class="que-poem" id="quePoem"></div>
+      <div class="que-wish" id="queWish"></div>
+      <div class="note">* Lộc xuân đã trao, chúc bạn một năm mới trọn vẹn niềm vui!</div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "gieo_que_tet_v1";
+
+    const danhSachQueTet = [
+      {
+        so: "Quẻ Số 01 - Đại Cát Đại Lợi",
+        ten: "Tấn Tài Tấn Lộc",
+        tho: "Xuân sang phú quý ngập tràn,\nTài lộc gõ cửa, bình an cả nhà.",
+        loichuc: "Năm mới chúc bạn tiền vào như nước sông Đà, tiền ra nhỏ giọt như cà phê phin. Công việc làm ăn phát đạt, vạn sự hanh thông!"
+      },
+      {
+        so: "Quẻ Số 02 - Thượng Thượng Cát",
+        ten: "Vạn Sự Như Ý",
+        tho: "Đào mai khoe sắc đón xuân sang,\nƯớc nguyện đầu năm hóa rỡ ràng.",
+        loichuc: "Chúc bạn một năm mới cầu được ước thấy, mọi dự định ấp ủ đều thành hiện thực, bước đi đâu cũng gặp quý nhân phù trợ."
+      },
+      {
+        so: "Quẻ Số 03 - Cát Tường",
+        ten: "An Khang Thịnh Vượng",
+        tho: "Gia đạo êm ấm thuận hòa,\nSức khỏe dồi dào, tiếng cười ngân vang.",
+        loichuc: "Năm mới chúc bạn và gia đình luôn mạnh khỏe, tâm hồn thư thái, bình an trong từng khoảnh khắc và sum vầy hạnh phúc."
+      },
+      {
+        so: "Quẻ Số 04 - Đào Hoa Cát",
+        ten: "Tình Duyên Rực Rỡ",
+        tho: "Gió xuân khẽ lay cành đào thắm,\nDuyên lành tìm đến sưởi ấm tim ai.",
+        loichuc: "Người độc thân năm nay sớm tìm được ý trung nhân tâm đầu ý hợp. Người đã có đôi tình cảm càng thêm mặn nồng, gắn kết."
+      },
+      {
+        so: "Quẻ Số 05 - Đại Cát",
+        ten: "Công Thành Danh Toại",
+        tho: "Vượt sóng vươn khơi đón vận may,\nSự nghiệp thăng hoa tựa rồng bay.",
+        loichuc: "Chúc bạn năm mới học hành tấn tới, thi cử đỗ đạt, công việc thăng tiến vượt bậc và khẳng định được vị thế của bản thân."
+      },
+      {
+        so: "Quẻ Số 06 - Phúc Lộc",
+        ten: "Ngũ Phúc Lâm Môn",
+        tho: "Phúc lộc thọ khang ninh hội tụ,\nMột năm sung túc trọn niềm vui.",
+        loichuc: "Chúc bạn đón một cái Tết thật ấm áp, cả năm sung túc đủ đầy, may mắn nối tiếp may mắn từ đầu năm đến cuối năm!"
+      }
+    ];
+
+    function taoHoaRoi() {
+      const icons = ["🌸", "🌼", "🧧", "✨"];
+      setInterval(() => {
+        const petal = document.createElement("div");
+        petal.className = "petal";
+        petal.innerText = icons[Math.floor(Math.random() * icons.length)];
+        petal.style.left = Math.random() * 100 + "vw";
+        petal.style.animationDuration = (Math.random() * 3 + 4) + "s";
+        petal.style.fontSize = (Math.random() * 10 + 14) + "px";
+        document.body.appendChild(petal);
+
+        setTimeout(() => {
+          petal.remove();
+        }, 7000);
+      }, 450);
+    }
+
+    function hienThiQue(que) {
+      document.getElementById("queNumber").innerText = que.so;
+      document.getElementById("queTitle").innerText = que.ten;
+      document.getElementById("quePoem").innerText = que.tho;
+      document.getElementById("queWish").innerText = que.loichuc;
+      document.getElementById("resultCard").style.display = "block";
+
+      const btn = document.getElementById("drawBtn");
+      btn.disabled = true;
+      btn.innerText = "Bạn Đã Nhận Lộc Xuân";
+    }
+
+    window.onload = function() {
+      taoHoaRoi();
+      const queDaLuu = localStorage.getItem(STORAGE_KEY);
+      if (queDaLuu) {
+        hienThiQue(JSON.parse(queDaLuu));
+      }
+    };
+
+    function gieoQue() {
+      if (localStorage.getItem(STORAGE_KEY)) return;
+
+      const shaker = document.getElementById("shaker");
+      const btn = document.getElementById("drawBtn");
+
+      btn.disabled = true;
+      btn.innerText = "Đang xin quẻ...";
+      shaker.classList.add("shaking");
+
+      setTimeout(() => {
+        shaker.classList.remove("shaking");
+        
+        const randomIndex = Math.floor(Math.random() * danhSachQueTet.length);
+        const queChon = danhSachQueTet[randomIndex];
+
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(queChon));
+        hienThiQue(queChon);
+        }, 1300);
+      }
+
+        </script>
+</body>
+</html>
+
+
