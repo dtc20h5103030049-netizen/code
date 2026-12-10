@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thiệp Mừng Tuổi & Bốc Lì Xì</title>
+  <style>
+    @import url('https://googleapis.com');
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at center, #b80000 0%, #680000 100%);
+      font-family: 'Montserrat', sans-serif;
+      overflow: hidden;
+      color: #fff;
+      position: relative;
+    }
+
+    .petal {
+      position: absolute;
+      top: -20px;
+      background: #ffd700;
+      border-radius: 150% 0 150% 0;
+      opacity: 0.85;
+      pointer-events: none;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(-10vh) rotate(0deg); }
+      100% { transform: translateY(110vh) rotate(360deg); }
+    }
+
+    .envelope-wrapper {
+      position: relative;
+      width: 320px;
+      height: 460px;
+      background: linear-gradient(145deg, #e60000, #a80000);
+      border-radius: 20px;
+      border: 3px solid #ffd700;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 0 20px rgba(255, 215, 0, 0.3);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 30px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.4s ease;
+      z-index: 10;
+    }
+
+    .envelope-wrapper:hover {
+      transform: translateY(-8px) scale(1.02);
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 140px;
+      background: linear-gradient(180deg, #c70000, #990000);
+      border-radius: 17px 17px 50% 50%;
+      border-bottom: 3px solid #ffd700;
+      z-index: 2;
+      transition: transform 0.6s ease;
+      transform-origin: top;
+    }
+
+    .envelope-wrapper.opened .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 0;
+    }
+
+    .title-tet {
+      font-family: 'Dancing Script', cursive;
+      font-size: 2.6rem;
+      color: #ffd700;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+      z-index: 3;
+      margin-top: 10px;
+    }
+
+    .coin-btn {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff066, #d4af37);
+      border: 4px solid #fff8dc;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-weight: 800;
+      font-size: 1.4rem;
+      color: #8b0000;
+      z-index: 4;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+
+    .hint-text {
+      font-size: 0.9rem;
+      color: #ffe680;
+      letter-spacing: 1px;
+    }
+
+    .card-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+      z-index: 20;
+      padding: 20px;
+    }
+
+    .card-modal.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .card-content {
+      background: linear-gradient(135deg, #fffdf5 0%, #fff3d1 100%);
+      color: #8b0000;
+      width: 100%;
+      max-width: 400px;
+      border-radius: 20px;
+      border: 4px solid #d4af37;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 15px 40px rgba(255, 215, 0, 0.35);
+      transform: scale(0.8);
+      transition: transform 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .card-modal.active .card-content {
+      transform: scale(1);
+    }
+
+    .card-header {
+      font-family: 'Dancing Script', cursive;
+      font-size: 2.5rem;
+      color: #c70000;
+      margin-bottom: 8px;
+    }
+
+    .money-bill {
+      margin: 14px auto;
+      padding: 14px 20px;
+      border-radius: 12px;
+      color: #fff;
+      font-weight: 800;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+      border: 2px dashed rgba(255,255,255,0.7);
+      transition: all 0.3s ease;
+    }
+
+    .money-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      opacity: 0.9;
+      margin-bottom: 4px;
+    }
+
+    .money-amount {
+      font-size: 2.2rem;
+      letter-spacing: 1px;
+      text-shadow: 1px 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .bill-10k  { background: linear-gradient(135deg, #b59410, #7d6608); }
+    .bill-20k  { background: linear-gradient(135deg, #1b7ced, #0e4a94); }
+    .bill-50k  { background: linear-gradient(135deg, #d9538f, #9e2a5b); }
+    .bill-100k { background: linear-gradient(135deg, #27ae60, #166b3a); }
+    .bill-200k { background: linear-gradient(135deg, #ae2727, #e6d709); }
+
+    .wish-box {
+      font-size: 1rem;
+      line-height: 1.55;
+      color: #4a0000;
+      background: rgba(212, 175, 55, 0.15);
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px dashed #d4af37;
+      margin: 14px 0 18px;
+      min-height: 85px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    button {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 25px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-new {
+      background: #c70000;
+      color: #ffd700;
+    }
+
+    .btn-new:hover {
+      background: #990000;
+    }
+
+    .btn-close {
+      background: #e0c98d;
+      color: #5a0000;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="envelope-wrapper" id="envelope" onclick="openCard()">
+    <div class="envelope-flap"></div>
+    <div class="title-tet">Chúc Mừng Năm Mới</div>
+    <div class="coin-btn">MỞ</div>
+    <div class="hint-text">Chạm vào bao lì xì để bốc lộc</div>
+  </div>
+
+  <div class="card-modal" id="cardModal">
+    <div class="card-content">
+      <div class="card-header">Lộc Xuân Đầu Năm</div>
+
+      <div class="money-bill bill-10k" id="moneyBill">
+        <div class="money-label">Bạn nhận được lì xì</div>
+        <div class="money-amount" id="moneyAmount">10.000đ</div>
+      </div>
+
+      <div class="wish-box" id="wishText"></div>
+
+      <div class="btn-group">
+        <button class="btn-new" onclick="rollLixi()">Bốc lại</button>
+        <button class="btn-close" onclick="closeCard()">Đóng thiệp</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const wishes = [
+      "Năm mới chúc bạn sức khỏe dồi dào, tiền vào như nước sông Đà, tiền ra nhỏ giọt như cà phê phin!",
+      "Chúc bạn một năm mới bình an, công việc hanh thông, sự nghiệp thăng tiến và luôn rạng rỡ nụ cười.",
+      "Tân niên hạnh phúc bình an tiến, Xuân nhật vinh hoa phú quý lai. Chúc gia đình an khang thịnh vượng!",
+      "Chúc bạn năm mới: Đau đầu vì giàu, mệt mỏi vì học giỏi, buồn phiền vì nhiều tiền!",
+      "Mừng xuân sang chúc bạn vạn sự như ý, tỷ sự như mơ, triệu điều bất ngờ và ngập tràn hạnh phúc."
+    ];
+
+    const lixiPool = [
+      { label: "10.000đ",  cssClass: "bill-10k",  weight: 30 },
+      { label: "20.000đ",  cssClass: "bill-20k",  weight: 48 },
+      { label: "50.000đ",  cssClass: "bill-50k",  weight: 12 },
+      { label: "100.000đ", cssClass: "bill-100k", weight: 5  },
+      { label: "200.000đ", cssClass: "bill-200k", weight: 5                    }
+    ];
+
+    function pickWeightedLixi() {
+      const totalWeight = lixiPool.reduce((sum, item) => sum + item.weight, 0);
+      let random = Math.random() * totalWeight;
+      for (const item of lixiPool) {
+        if (random < item.weight) return item;
+        random -= item.weight;
+      }
+      return lixiPool[0];
+    }
+
+    function rollLixi() {
+      const billEl = document.getElementById('moneyBill');
+      const amountEl = document.getElementById('moneyAmount');
+      const wishEl = document.getElementById('wishText');
+
+      let count = 0;
+      const shuffleInterval = setInterval(() => {
+        const temp = lixiPool[Math.floor(Math.random() * lixiPool.length)];
+        billEl.className = 'money-bill ' + temp.cssClass;
+        amountEl.innerText = temp.label;
+        count++;
+
+        if (count >= 10) {
+          clearInterval(shuffleInterval);
+          const finalLixi = pickWeightedLixi();
+          billEl.className = 'money-bill ' + finalLixi.cssClass;
+          amountEl.innerText = finalLixi.label;
+        }
+      }, 60);
+
+      wishEl.innerText = wishes[Math.floor(Math.random() * wishes.length)];
+    }
+
+    function openCard() {
+      document.getElementById('envelope').classList.add('opened');
+      setTimeout(() => {
+        document.getElementById('cardModal').classList.add('active');
+        rollLixi();
+      }, 300);
+    }
+
+    function closeCard() {
+      document.getElementById('cardModal').classList.remove('active');
+      document.getElementById('envelope').classList.remove('opened');
+    }
+
+    function createPetals() {
+      for (let i = 0; i < 25; i++) {
+        const petal = document.createElement('div');
+        petal.classList.add('petal');
+        const size = Math.random() * 10 + 8 + 'px';
+        petal.style.width = size;
+        petal.style.height = size;
+        petal.style.left = Math.random() * 100 + 'vw';
+        petal.style.animationDuration = Math.random() * 4 + 4 + 's';
+        petal.style.animationDelay = Math.random() * 5 + 's';
+        document.body.appendChild(petal);
+      }
+    }
+
+    createPetals();
+  </script>
+</body>
+</html>
